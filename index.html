@@ -34,8 +34,26 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;colo
 @media(max-width:560px){.topbar h1{font-size:21px}.profile span{display:none}.cards{gap:9px}.metric{padding:13px}.metric strong{font-size:18px}.two-col{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.report-summary{grid-template-columns:1fr}.panel{padding:15px;overflow-x:auto}table{min-width:560px}.toolbar .field{flex:1;min-width:130px}}
 @media print{.sidebar,.topbar,.no-print,.btn,.toolbar{display:none!important}.app{display:block}.main{padding:0}.page{display:none!important}#reports{display:block!important}.panel{box-shadow:none;border:0}.report-summary{break-inside:avoid}body{background:#fff}}
 </style>
+<style>
+.auth-gate{position:fixed;inset:0;background:#f4f7fb;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
+.auth-card{width:min(420px,100%);background:#fff;border:1px solid #e7ecf2;border-radius:18px;padding:26px;box-shadow:0 16px 50px #17243a18}
+.auth-card h1{font-size:21px;margin:0 0 8px}.auth-card p{font-size:12px;color:#667085;line-height:1.6}.auth-card .field{margin:14px 0}.auth-card input{width:100%}.auth-error{color:#c53b50;font-size:12px;min-height:18px}
+#logoutBtn{border:1px solid #dce3eb;background:#fff;color:#344054;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:700}
+</style>
 </head>
 <body>
+<div class="auth-gate" id="authGate">
+  <form class="auth-card" id="loginForm">
+    <div class="logo" style="margin-bottom:16px">🍽</div>
+    <h1>Pembukuan Aksara Sirup Jahe</h1>
+    <p>Masuk menggunakan akun pemilik yang sudah dibuat di Supabase. Data pembukuan tersimpan online dan dapat dibuka dari HP maupun komputer.</p>
+    <div class="field"><label>Email pemilik</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="Email akun Supabase"></div>
+    <div class="field"><label>Kata sandi</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Kata sandi" minlength="6"></div>
+    <button class="btn green" id="loginSubmit" style="width:100%;margin-top:8px">Masuk</button>
+    <div class="auth-error" id="authError" role="alert"></div>
+    <p style="margin-bottom:0">Akses hanya untuk akun yang telah terdaftar. Jangan bagikan kata sandi kepada siapa pun.</p>
+  </form>
+</div>
 <div class="app">
 <aside class="sidebar">
   <div class="brand"><div class="logo">🍽</div><div><strong>PEMBUKUAN AKSARA SIRUP JAHE</strong><small>Pembukuan Usaha Sirup Jahe</small></div></div>
@@ -51,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;colo
   <div class="side-note"><b>PEMBUKUAN AKSARA SIRUP JAHE</b><br>Versi awal aplikasi pembukuan. Data pada versi demo ini disimpan di browser perangkat yang digunakan.</div>
 </aside>
 <main class="main">
-<header class="topbar"><div><div class="eyebrow">Ringkasan usaha</div><h1 id="pageTitle">Dashboard</h1></div><div class="profile"><div class="avatar">P</div><span>Pemilik Usaha</span></div></header>
+<header class="topbar"><div><div class="eyebrow">Ringkasan usaha</div><h1 id="pageTitle">Dashboard</h1></div><div class="profile"><div class="avatar">P</div><span id="signedInEmail">Pemilik Usaha</span><button id="logoutBtn" type="button">Keluar</button></div></header>
 
 <section class="page active" id="dashboard">
   <div class="notice">Selamat datang. Mulai dengan mencatat pemasukan dan pengeluaran melalui menu <b>Pembukuan</b>. Angka pada dashboard akan dihitung otomatis dari transaksi yang kamu simpan.</div>
@@ -126,51 +144,66 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;colo
       <div style="margin-top:16px"><button class="btn green">Simpan pengaturan</button></div>
     </form>
     <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-    <h2 style="font-size:14px">Google Drive — penyimpanan online</h2>
-    <p class="sub">Hubungkan akun Google agar data PEMBUKUAN AKSARA SIRUP JAHE dapat disimpan di folder aplikasi tersembunyi (appDataFolder) pada Drive Anda.</p>
-    <div class="field" style="margin:12px 0"><label>Google OAuth Client ID</label><input id="googleClientId" placeholder="Masukkan OAuth Client ID dari Google Cloud"></div>
-    <div class="toolbar"><button class="btn green" type="button" id="connectDriveBtn" onclick="connectDrive()">Hubungkan Google Drive</button><button class="btn light" type="button" id="syncDriveBtn" onclick="syncDrive()" disabled>Sinkronkan sekarang</button><button class="btn light" type="button" id="disconnectDriveBtn" onclick="disconnectDrive()" disabled>Putuskan</button></div>
-    <p class="sub" id="driveStatus" aria-live="polite">Belum terhubung. Data masih tersimpan di browser sampai Google Drive berhasil dihubungkan.</p>
+    <h2 style="font-size:14px">Penyimpanan online</h2>
+    <p class="sub">Data transaksi dan pengaturan disimpan di database Supabase. Setelah login dengan akun yang sama, data akan tersedia di HP dan komputer.</p>
+    <p class="sub" id="cloudStatus" aria-live="polite">Menunggu koneksi akun…</p>
     <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
     <h2 style="font-size:14px">Cadangan data</h2><p class="sub">Unduh salinan transaksi dalam format JSON sebagai cadangan tambahan.</p>
     <button class="btn light" onclick="backupData()">Unduh backup data</button>
   </div>
-  <div class="notice">Penting: integrasi Drive memerlukan Google OAuth Client ID dan aplikasi harus dijalankan dari alamat HTTPS yang sudah didaftarkan di Google Cloud (bukan dibuka langsung sebagai file HTML). Data lokal tidak dihapus saat menghubungkan Drive. Setelah terhubung, aplikasi memuat data Drive dan menyimpan perubahan ke Drive.</div>
+  <div class="notice">Penting: jangan gunakan aplikasi untuk transaksi nyata sebelum login dan sinkronisasi diuji di HP serta komputer. Jangan pernah memasukkan Secret key atau service_role key ke aplikasi.</div>
 </section>
 </main></div>
 <div class="modal-back" id="deleteModal"><div class="modal"><h2>Hapus transaksi?</h2><p class="sub">Transaksi yang dihapus tidak akan masuk ke laporan. Pastikan kamu sudah yakin.</p><div class="modal-actions"><button class="btn light" onclick="closeDelete()">Batal</button><button class="btn red" onclick="confirmDelete()">Ya, hapus</button></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const today=new Date(); const iso=d=>{let x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-let transactions=read('ff_transactions',[]), settings=read('ff_settings',{name:'',initialIncome:0}), currentType='income', deleteTarget=null;
-if(settings.initialIncome===undefined)settings.initialIncome=Number(settings.opening||0); // migrasi dari versi sebelumnya
-let driveToken=null, driveFileId=null, tokenClient=null, driveReady=false, saveTimer=null, localDriveDirty=false, driveSyncBusy=false;
-function save(){localStorage.setItem('ff_transactions',JSON.stringify(transactions));localStorage.setItem('ff_settings',JSON.stringify(settings));if(driveReady){localDriveDirty=true;driveMessage('Ada perubahan lokal. Menyimpan ke Google Drive…');clearTimeout(saveTimer);saveTimer=setTimeout(()=>pushDriveData().catch(e=>driveMessage('Gagal menyimpan ke Drive: '+e.message)),900)}}
-function driveMessage(s){$('driveStatus').textContent=s}
-function driveHeaders(){return {'Authorization':'Bearer '+driveToken}}
-async function driveRequest(url,options={}){let r=await fetch(url,{...options,headers:{...driveHeaders(),...(options.headers||{})}});if(!r.ok)throw new Error((await r.text()).slice(0,220)||r.statusText);return r.status===204?null:r.json()}
-function connectDrive(){const clientId=$('googleClientId').value.trim();if(!clientId)return toast('Masukkan Google OAuth Client ID terlebih dahulu.');if(!window.google?.accounts?.oauth2)return toast('Layanan login Google belum siap. Muat ulang halaman dan coba lagi.');localStorage.setItem('ff_google_client_id',clientId);tokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'https://www.googleapis.com/auth/drive.appdata',callback:async(resp)=>{if(resp.error){driveMessage('Gagal menghubungkan: '+resp.error);return}driveToken=resp.access_token;driveReady=true;$('syncDriveBtn').disabled=false;$('disconnectDriveBtn').disabled=false;try{driveMessage('Mengambil data terbaru dari Google Drive…');const found=await loadDriveData();if(!found){localDriveDirty=true;await pushDriveData()}else{localDriveDirty=false}driveMessage('Terhubung. Data terbaru dari Google Drive sudah dimuat.')}catch(e){driveMessage('Terhubung, tetapi sinkronisasi gagal: '+e.message)}},error_callback:(e)=>driveMessage('Login Google gagal: '+(e.message||e.type))});tokenClient.requestAccessToken({prompt:'consent'})}
-async function findDriveFile(){const q=encodeURIComponent("name='aksara_sirup_jahe_data.json' and trashed=false");const data=await driveRequest('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,name)');return data.files?.[0]||null}
-async function loadDriveData(){const f=await findDriveFile();if(!f){driveFileId=null;return false}driveFileId=f.id;const data=await driveRequest('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media');if(Array.isArray(data.transactions)&&data.settings){transactions=data.transactions;settings=data.settings;localStorage.setItem('ff_transactions',JSON.stringify(transactions));localStorage.setItem('ff_settings',JSON.stringify(settings));localDriveDirty=false;$('businessName').value=settings.name||'';$('initialIncome').value=settings.initialIncome||0;renderDashboard();renderTransactions();renderReport();return true}return false}
-async function pushDriveData(){if(!driveReady||!driveToken)return;const payload=JSON.stringify({app:'PEMBUKUAN AKSARA SIRUP JAHE',updatedAt:new Date().toISOString(),settings,transactions});if(!driveFileId){const f=await findDriveFile();driveFileId=f?.id||null}if(driveFileId){await driveRequest('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:payload})}else{const meta=await driveRequest('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'aksara_sirup_jahe_data.json',parents:['appDataFolder'],mimeType:'application/json'})});driveFileId=meta.id;await driveRequest('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:payload})}localDriveDirty=false;driveMessage('Tersimpan di Google Drive pada '+new Date().toLocaleString('id-ID'))}
-async function syncDrive(){if(!driveReady)return toast('Hubungkan Google Drive terlebih dahulu.');if(driveSyncBusy)return;driveSyncBusy=true;$('syncDriveBtn').disabled=true;clearTimeout(saveTimer);try{if(localDriveDirty){driveMessage('Mengirim perubahan terbaru ke Google Drive…');await pushDriveData();toast('Perubahan berhasil disimpan ke Google Drive.')}else{driveMessage('Mengambil data terbaru dari Google Drive…');const found=await loadDriveData();if(found){driveMessage('Data terbaru berhasil dimuat dari Google Drive pada '+new Date().toLocaleString('id-ID'));toast('Data terbaru berhasil dimuat.')}else{localDriveDirty=true;await pushDriveData();toast('Data awal berhasil dibuat di Google Drive.')}}}catch(e){driveMessage('Sinkronisasi gagal: '+e.message);toast('Sinkronisasi gagal. Periksa koneksi dan izin Google.')}finally{driveSyncBusy=false;$('syncDriveBtn').disabled=false}}
-async function refreshDriveIfClean(){if(!driveReady||driveSyncBusy||localDriveDirty)return;driveSyncBusy=true;try{const found=await loadDriveData();if(found)driveMessage('Data diperbarui dari Google Drive pada '+new Date().toLocaleTimeString('id-ID'))}catch(e){driveMessage('Gagal memeriksa pembaruan Drive: '+e.message)}finally{driveSyncBusy=false}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshDriveIfClean()});window.addEventListener('focus',refreshDriveIfClean);
-function disconnectDrive(){driveToken=null;driveReady=false;driveFileId=null;$('syncDriveBtn').disabled=true;$('disconnectDriveBtn').disabled=true;driveMessage('Google Drive diputus. Data lokal tetap tersimpan di browser.');}
-
+let transactions=[], settings={name:'Aksara Sirup Jahe',initialIncome:0}, currentType='income', deleteTarget=null;
+const SUPABASE_URL='https://zmihtwexeatsaaoocevs.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_C0eHilq9PPJEghfzmce4kQ';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let currentUser=null;
+function cloudMessage(message){$('cloudStatus').textContent=message}
+function setBusy(b){$('loginSubmit').disabled=b;$('loginSubmit').textContent=b?'Memeriksa…':'Masuk'}
+async function loadCloudData(){
+  cloudMessage('Mengambil data dari database…');
+  const [txRes,stRes]=await Promise.all([
+    sb.from('transactions').select('id,transaction_date,type,amount,note,method,category').order('transaction_date',{ascending:false}),
+    sb.from('business_settings').select('business_name,initial_income').maybeSingle()
+  ]);
+  if(txRes.error) throw txRes.error; if(stRes.error) throw stRes.error;
+  transactions=(txRes.data||[]).map(x=>({id:x.id,date:x.transaction_date,type:x.type,amount:Number(x.amount),note:x.note,method:x.method,category:x.category}));
+  settings={name:stRes.data?.business_name||'Aksara Sirup Jahe',initialIncome:Number(stRes.data?.initial_income||0)};
+  $('businessName').value=settings.name; $('initialIncome').value=settings.initialIncome;
+  renderDashboard();renderTransactions();renderReport();
+  cloudMessage('Tersambung. Data terakhir dimuat dari Supabase.');
+}
+async function saveTransactionCloud(tx){
+  const row={id:tx.id,user_id:currentUser.id,transaction_date:tx.date,type:tx.type,amount:tx.amount,note:tx.note,method:tx.method,category:tx.category};
+  const {error}=await sb.from('transactions').upsert(row,{onConflict:'user_id,id'}); if(error)throw error;
+  cloudMessage('Transaksi tersimpan di database online.');
+}
+async function deleteTransactionCloud(id){const {error}=await sb.from('transactions').delete().eq('id',id);if(error)throw error;cloudMessage('Transaksi dihapus dari database online.')}
+async function saveSettingsCloud(){const row={user_id:currentUser.id,business_name:settings.name,initial_income:settings.initialIncome,updated_at:new Date().toISOString()};const {error}=await sb.from('business_settings').upsert(row,{onConflict:'user_id'});if(error)throw error;cloudMessage('Pengaturan tersimpan di database online.')}
+async function signIn(e){e.preventDefault();$('authError').textContent='';setBusy(true);try{const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;currentUser=data.user;await enterApp()}catch(err){$('authError').textContent='Gagal masuk: '+(err.message||'Periksa email dan kata sandi.')}finally{setBusy(false)}}
+async function enterApp(){if(!currentUser)return;$('signedInEmail').textContent=currentUser.email||'Pemilik Usaha';$('authGate').style.display='none';try{await loadCloudData()}catch(err){$('authGate').style.display='flex';$('authError').textContent='Gagal memuat database: '+err.message;await sb.auth.signOut();currentUser=null;return}init()}
+async function signOut(){await sb.auth.signOut();currentUser=null;transactions=[];settings={name:'Aksara Sirup Jahe',initialIncome:0};$('authGate').style.display='flex';$('loginPassword').value='';$('authError').textContent='';cloudMessage('Belum masuk.')}
+$('loginForm').addEventListener('submit',signIn);$('logoutBtn').addEventListener('click',signOut);
+sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;$('authGate').style.display='flex'}});
+async function save(){localStorage.setItem('ff_transactions',JSON.stringify(transactions));localStorage.setItem('ff_settings',JSON.stringify(settings));}
 function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('pageTitle').textContent={dashboard:'Dashboard',transactions:'Pembukuan',reports:'Laporan Keuangan',settings:'Pengaturan'}[id];if(id==='dashboard')renderDashboard();if(id==='transactions')renderTransactions();if(id==='reports')renderReport()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 function setType(t){currentType=t;$('incomeTab').className=t==='income'?'selected in':'';$('expenseTab').className=t==='expense'?'selected out':'';$('saveBtn').textContent=t==='income'?'Simpan pemasukan':'Simpan pengeluaran'}
 function resetForm(){ $('editId').value='';$('txDate').value=iso(today);$('txAmount').value='';$('txNote').value='';$('txMethod').value='Tunai';$('txCategory').value='Umum';setType('income');$('saveBtn').textContent='Simpan transaksi'}
-$('txForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value;let tx={id:id||String(Date.now()),type:currentType,date:$('txDate').value,amount:Number($('txAmount').value),note:$('txNote').value.trim(),method:$('txMethod').value,category:$('txCategory').value};if(!tx.date||!tx.amount||tx.amount<1||!tx.note)return toast('Lengkapi tanggal, nominal, dan keterangan.');if(id){transactions=transactions.map(x=>x.id===id?tx:x);toast('Transaksi berhasil diperbarui.')}else{transactions.push(tx);toast('Transaksi berhasil disimpan.')}save();resetForm();renderTransactions();renderDashboard();renderReport()});
+$('txForm').addEventListener('submit',async e=>{e.preventDefault();let id=$('editId').value;let tx={id:id||String(Date.now()),type:currentType,date:$('txDate').value,amount:Number($('txAmount').value),note:$('txNote').value.trim(),method:$('txMethod').value,category:$('txCategory').value};if(!tx.date||!tx.amount||tx.amount<1||!tx.note)return toast('Lengkapi tanggal, nominal, dan keterangan.');try{await saveTransactionCloud(tx);if(id){transactions=transactions.map(x=>x.id===id?tx:x);toast('Transaksi berhasil diperbarui.')}else{transactions.push(tx);toast('Transaksi berhasil disimpan.')}await save();resetForm();renderTransactions();renderDashboard();renderReport()}catch(err){toast('Gagal menyimpan ke server: '+err.message)}});
 function editTx(id){let x=transactions.find(t=>t.id===id);if(!x)return;setType(x.type);$('editId').value=x.id;$('txDate').value=x.date;$('txAmount').value=x.amount;$('txNote').value=x.note;$('txMethod').value=x.method;$('txCategory').value=x.category;$('saveBtn').textContent='Simpan perubahan';window.scrollTo({top:0,behavior:'smooth'})}
 function askDelete(id){deleteTarget=id;$('deleteModal').classList.add('show')}function closeDelete(){$('deleteModal').classList.remove('show');deleteTarget=null}
-function confirmDelete(){transactions=transactions.filter(x=>x.id!==deleteTarget);save();closeDelete();renderTransactions();renderDashboard();renderReport();toast('Transaksi dihapus.')}
+async function confirmDelete(){const id=deleteTarget;try{await deleteTransactionCloud(id);transactions=transactions.filter(x=>x.id!==id);await save();closeDelete();renderTransactions();renderDashboard();renderReport();toast('Transaksi dihapus.')}catch(err){toast('Gagal menghapus: '+err.message)}}
 function tableHTML(rows,actions=false){if(!rows.length)return '<div class="empty">Belum ada transaksi pada periode ini.</div>';return `<table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Metode</th><th>Nominal</th>${actions?'<th class="no-print">Aksi</th>':''}</tr></thead><tbody>${rows.map(x=>`<tr><td>${fmtDate(x.date)}</td><td><span class="pill ${x.type==='expense'?'out':''}">${x.type==='income'?'Pemasukan':'Pengeluaran'}</span></td><td><b>${esc(x.note)}</b><div class="muted" style="font-size:10px">${esc(x.category||'Umum')}</div></td><td>${esc(x.method||'-')}</td><td class="amount ${x.type==='income'?'income':'expense'}">${x.type==='income'?'+':'−'} ${money(x.amount)}</td>${actions?`<td class="no-print"><button class="btn light small" onclick="editTx('${x.id}')">Edit</button> <button class="btn red small" onclick="askDelete('${x.id}')">Hapus</button></td>`:''}</tr>`).join('')}</tbody></table>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmtDate(s){return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}
@@ -181,9 +214,11 @@ function updateReportControls(){let p=$('period').value;$('periodMonthWrap').sty
 function getRange(){let p=$('period').value,s,e;if(p==='monthly'){let v=$('periodMonth').value||iso(today).slice(0,7);s=v+'-01';e=iso(new Date(Number(v.slice(0,4)),Number(v.slice(5,7)),0))}else if(p==='yearly'){let y=Number($('periodYear').value)||today.getFullYear();s=y+'-01-01';e=y+'-12-31'}else if(p==='weekly'){e=$('periodDate').value||iso(today);let d=new Date(e+'T00:00:00');d.setDate(d.getDate()-6);s=iso(d)}else{s=$('customStart').value||iso(today);e=$('customEnd').value||iso(today)}return {s,e}}
 function renderReport(){if(!$('periodMonth').value)$('periodMonth').value=iso(today).slice(0,7);if(!$('periodYear').value)$('periodYear').value=today.getFullYear();if(!$('periodDate').value)$('periodDate').value=iso(today);if(!$('customStart').value)$('customStart').value=iso(today);if(!$('customEnd').value)$('customEnd').value=iso(today);let {s,e}=getRange();let rows=transactions.filter(x=>x.date>=s&&x.date<=e).sort((a,b)=>a.date.localeCompare(b.date));let inc=sum(rows,'income'),out=sum(rows,'expense');$('reportPeriodText').textContent=`Periode: ${fmtDate(s)} — ${fmtDate(e)}`;$('reportIn').textContent=money(inc);$('reportOut').textContent=money(out);$('reportNet').textContent=money(inc-out);$('reportTable').innerHTML=tableHTML(rows)}
 function exportExcel(){let {s,e}=getRange(),rows=transactions.filter(x=>x.date>=s&&x.date<=e).sort((a,b)=>a.date.localeCompare(b.date));let data=[['Tanggal','Jenis','Keterangan','Kategori','Metode','Nominal'],...rows.map(x=>[x.date,x.type==='income'?'Pemasukan':'Pengeluaran',x.note,x.category,x.method,x.amount]),[],['Total pemasukan','', '', '', '',sum(rows,'income')],['Total pengeluaran','','','','',sum(rows,'expense')],['Selisih','','','','',sum(rows,'income')-sum(rows,'expense')]];let csv=data.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Laporan_Keuangan_${s}_${e}.csv`;a.click();URL.revokeObjectURL(a.href);toast('Laporan Excel-compatible berhasil diunduh.')}
-$('settingsForm').addEventListener('submit',e=>{e.preventDefault();settings.name=$('businessName').value.trim();settings.initialIncome=Number($('initialIncome').value)||0;save();toast('Pengaturan disimpan.');renderDashboard()});
+$('settingsForm').addEventListener('submit',async e=>{e.preventDefault();settings.name=$('businessName').value.trim()||'Aksara Sirup Jahe';settings.initialIncome=Number($('initialIncome').value)||0;try{await saveSettingsCloud();await save();toast('Pengaturan disimpan.');renderDashboard()}catch(err){toast('Gagal menyimpan pengaturan: '+err.message)}});
 function backupData(){let blob=new Blob([JSON.stringify({settings,transactions},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Aksara_Sirup_Jahe_Backup_'+iso(today)+'.json';a.click();URL.revokeObjectURL(a.href)}
-function init(){resetForm();$('businessName').value=settings.name||'';$('initialIncome').value=settings.initialIncome||0;$('googleClientId').value=localStorage.getItem('ff_google_client_id')||'';$('periodMonth').value=iso(today).slice(0,7);$('periodYear').value=today.getFullYear();$('periodDate').value=iso(today);$('customStart').value=iso(today);$('customEnd').value=iso(today);renderDashboard();renderTransactions();updateReportControls();renderReport()}
-init();
+function init(){resetForm();$('businessName').value=settings.name||'';$('initialIncome').value=settings.initialIncome||0;$('periodMonth').value=iso(today).slice(0,7);$('periodYear').value=today.getFullYear();$('periodDate').value=iso(today);$('customStart').value=iso(today);$('customEnd').value=iso(today);renderDashboard();renderTransactions();updateReportControls();renderReport()}
+(async function start(){
+  try{const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session){currentUser=data.session.user;await enterApp()}else{cloudMessage('Silakan masuk untuk membuka pembukuan.')}}catch(err){$('authError').textContent='Tidak dapat memulai aplikasi: '+err.message}
+})();
 </script>
 </body></html>

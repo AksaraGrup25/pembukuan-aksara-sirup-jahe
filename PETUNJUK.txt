@@ -1,30 +1,33 @@
-PEMBUKUAN AKSARA SIRUP JAHE — Versi awal aplikasi pembukuan usaha kuliner
+PETUNJUK PEMBARUAN PEMBUKUAN AKSARA SIRUP JAHE
 
-CARA MEMBUKA
-1. Ekstrak ZIP ini.
-2. Buka file index.html menggunakan Google Chrome, Microsoft Edge, atau browser modern.
-3. Gunakan menu Pembukuan untuk mencatat pemasukan dan pengeluaran.
-4. Gunakan menu Laporan Keuangan untuk memilih periode dan mengunduh laporan.
-5. Pada menu Pengaturan, isi nama usaha dan saldo awal bila ada.
+A. Unggah file ke GitHub
+1. Unduh dan ekstrak ZIP ini.
+2. Buka repositori: https://github.com/AksaraGrup25/pembukuan-aksara-sirup-jahe
+3. Masuk ke halaman utama repositori.
+4. Klik Add file > Upload files.
+5. Unggah index.html, README_GITHUB.txt, README.txt, PETUNJUK.txt, PETUNJUK_GOOGLE_DRIVE.txt, PETUNJUK_SINKRONISASI.txt, dan supabase_setup.sql langsung ke halaman utama repositori.
+6. Jika GitHub bertanya mengganti index.html lama, pilih commit perubahan (overwrite/update).
+7. Klik Commit changes.
 
-FITUR YANG SUDAH ADA
-- Dashboard ringkasan harian dan bulanan.
-- Input pemasukan dan pengeluaran dengan keterangan bebas.
-- Tanggal, nominal, metode pembayaran, kategori.
-- Edit dan hapus transaksi.
-- Pencarian dan filter riwayat.
-- Laporan mingguan (7 hari), bulanan, tahunan, dan rentang tanggal.
-- Unduh laporan CSV yang dapat dibuka di Microsoft Excel.
-- Cetak laporan / simpan sebagai PDF melalui dialog cetak browser.
-- Backup data JSON.
-- Tampilan responsif untuk HP dan komputer.
+B. Aktifkan GitHub Pages
+1. Buka Settings pada repositori.
+2. Pilih Pages.
+3. Pada Build and deployment, pilih Deploy from a branch.
+4. Branch: main. Folder: /(root).
+5. Klik Save dan tunggu proses penerbitan selesai.
+6. Buka alamat website yang ditampilkan GitHub Pages.
 
-BATASAN VERSI AWAL
-- Data tersimpan di localStorage browser/perangkat ini, bukan database online.
-- Data tidak otomatis tersinkron antarperangkat atau antarbrowser.
-- Belum ada login, server, sinkronisasi cloud, atau fitur menu/resep/stok otomatis.
-- File CSV kompatibel dengan Excel, tetapi bukan berkas .xlsx native.
-- Untuk operasional online multi-perangkat, perlu tahap integrasi backend/database dan hosting.
+C. Masuk ke aplikasi
+1. Buka alamat GitHub Pages.
+2. Masukkan email dan kata sandi akun pemilik yang sudah dibuat di Supabase Authentication > Users.
+3. Klik Masuk.
+4. Catat satu transaksi percobaan dengan nominal kecil.
+5. Buka website yang sama di HP atau komputer lain dan login dengan akun yang sama.
+6. Pastikan transaksi percobaan muncul di perangkat kedua.
+7. Setelah pengujian, hapus transaksi percobaan.
 
-PENTING
-Jangan menghapus data browser atau membersihkan site data sebelum membuat backup JSON.
+CATATAN KEAMANAN
+- Project URL dan Publishable key telah dimasukkan ke aplikasi.
+- Jangan pernah membagikan kata sandi akun, Secret key, service_role key, atau password database.
+- Jika muncul error tabel atau izin, jangan mengubah kebijakan keamanan secara sembarangan; salin pesan error untuk diperiksa.
+- Data demo lama di browser tidak otomatis dipindahkan ke Supabase. Backup dulu sebelum menghapus atau mengganti versi lama.

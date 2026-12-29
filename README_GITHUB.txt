@@ -1,37 +1,25 @@
-PEMBUKUAN AKSARA SIRUP JAHE
-Paket persiapan penerbitan GitHub Pages
+PEMBUKUAN AKSARA SIRUP JAHE — VERSI SUPABASE
 
-ISI PAKET
-- index.html: aplikasi dengan identitas baru Pembukuan Aksara Sirup Jahe.
-- PETUNJUK_SINKRONISASI.txt: petunjuk sinkronisasi Google Drive versi sebelumnya.
-- PETUNJUK_GOOGLE_DRIVE.txt: petunjuk konfigurasi Google Drive versi sebelumnya.
+Isi paket:
+- index.html: aplikasi web dengan login pemilik dan penyimpanan Supabase.
+- PETUNJUK.txt: cara memperbarui GitHub dan mengaktifkan GitHub Pages.
+- supabase_setup.sql: skrip database yang sebelumnya sudah dijalankan di SQL Editor.
 
-PENTING — STATUS INTEGRASI
-Paket ini baru merupakan persiapan identitas dan sumber aplikasi untuk repositori.
-Aplikasi di dalamnya BELUM terhubung ke Supabase dan BELUM memiliki login pemilik
-yang aman. Karena itu, JANGAN menerbitkan atau menggunakan aplikasi ini secara
-publik untuk mencatat transaksi nyata sebelum tahap autentikasi dan database
-Supabase selesai dipasang dan diuji.
+KONFIGURASI
+Project URL dan Publishable key Supabase sudah dimasukkan ke index.html. Publishable key memang boleh digunakan di browser; jangan pernah memasukkan Secret key atau service_role key.
 
-RENCANA DEPLOYMENT
-1. Buat akun GitHub.
-2. Buat repositori bernama pembukuan-aksara-sirup-jahe.
-3. Unggah isi folder aplikasi ke repositori.
-4. Aktifkan GitHub Pages setelah aplikasi siap produksi.
-5. Buat proyek Supabase, lalu konfigurasi Auth dan Row Level Security (RLS).
-6. Integrasikan aplikasi dengan Supabase, migrasikan data lama, dan uji akses.
-7. Setelah uji keamanan berhasil, baru bagikan URL publik aplikasi.
+FITUR YANG TERHUBUNG
+- Login email dan kata sandi melalui Supabase Auth.
+- Data transaksi tersimpan di tabel public.transactions.
+- Nama usaha dan pemasukan awal tersimpan di public.business_settings.
+- Akses data dibatasi oleh Row Level Security (RLS) berdasarkan user_id.
+- Login dengan akun yang sama di HP dan komputer akan membaca database online yang sama.
 
-ARSITEKTUR YANG DITUJU
-- GitHub Pages: hosting tampilan aplikasi.
-- Supabase Auth: login pemilik.
-- Supabase PostgreSQL + RLS: database transaksi pribadi.
-- Google Drive: cadangan data, bukan database utama.
+PENTING
+1. Pastikan skrip supabase_setup.sql sudah berhasil dijalankan pada project yang sama.
+2. Unggah index.html dan file petunjuk ke ROOT repositori GitHub (bukan di dalam subfolder).
+3. Aktifkan GitHub Pages dari Settings > Pages > Deploy from a branch > main > /(root).
+4. Uji login, simpan transaksi percobaan, lalu buka situs dari perangkat kedua dan pastikan transaksi terlihat.
+5. Jangan masukkan transaksi usaha sebenarnya sebelum pengujian lintas perangkat dan akses akun selesai.
 
-KEAMANAN
-Repositori GitHub Pages bersifat publik pada paket GitHub Free. Jangan masukkan
-password, service_role key, token admin, atau rahasia apa pun ke dalam HTML/JS.
-Kunci Supabase anon/publishable hanya boleh digunakan bersama kebijakan RLS
-yang benar-benar membatasi seluruh data kepada akun pemilik.
-
-Data lokal lama dan data Google Drive perlu dicadangkan sebelum migrasi.
+VERSI INI TIDAK MEMINDAHKAN DATA LAMA DARI localStorage SECARA OTOMATIS. Jika sebelumnya sudah ada transaksi di versi demo pada browser, unduh backup dari versi lama terlebih dahulu dan minta bantuan migrasi sebelum menghapus data browser lama.
