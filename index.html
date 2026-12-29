@@ -164,7 +164,7 @@ const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',ma
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 let transactions=[], settings={name:'Aksara Sirup Jahe',initialIncome:0}, currentType='income', deleteTarget=null;
 const SUPABASE_URL='https://zmihtwexeatsaaoocevs.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_C0eHilq9PPJEghfzmce4kQ';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_C0eHilq9PPJEghfzmce4kQ_mO8KD4aF';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null;
 function cloudMessage(message){$('cloudStatus').textContent=message}
