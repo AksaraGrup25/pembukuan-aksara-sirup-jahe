@@ -1,0 +1,38 @@
+PEMBUKUAN AKSARA SIRUP JAHE — PANDUAN MENGAKTIFKAN GOOGLE DRIVE
+
+PENTING
+Versi ini sudah memiliki modul koneksi Google Drive API. Koneksi belum dapat aktif sebelum pemilik membuat OAuth Client ID Google dan menjalankan aplikasi melalui alamat HTTPS yang didaftarkan. Jangan memasukkan kata sandi Google ke aplikasi.
+
+CARA MENYIAPKAN GOOGLE CLOUD
+1. Buka https://console.cloud.google.com/ dan masuk dengan akun Google pemilik.
+2. Buat project baru, misalnya PEMBUKUAN AKSARA SIRUP JAHE.
+3. Pada APIs & Services > Library, cari dan aktifkan Google Drive API.
+4. Pada Google Auth Platform / OAuth consent screen, lengkapi nama aplikasi PEMBUKUAN AKSARA SIRUP JAHE dan email dukungan. Jika aplikasi masih berstatus Testing, tambahkan akun Google pemilik sebagai Test user.
+5. Pada APIs & Services > Credentials, pilih Create Credentials > OAuth client ID.
+6. Pilih Web application.
+7. Tambahkan alamat HTTPS tempat aplikasi akan dipasang ke Authorized JavaScript origins (contoh: https://nama-aplikasi.netlify.app). Jangan gunakan contoh ini secara literal; masukkan domain yang benar-benar dipakai.
+8. Simpan dan salin Client ID (bukan Client Secret).
+
+CARA MEMASANG APLIKASI
+1. Ekstrak ZIP PEMBUKUAN AKSARA SIRUP JAHE.
+2. Unggah folder foodfinance_web ke layanan hosting statis yang menyediakan HTTPS, misalnya Netlify atau Firebase Hosting.
+3. Pastikan alamat domain hosting sama persis dengan Authorized JavaScript origins di Google Cloud.
+4. Buka aplikasi dari alamat HTTPS tersebut.
+5. Masuk menu Pengaturan, tempel Google OAuth Client ID, lalu tekan Hubungkan Google Drive.
+6. Pilih akun Google pemilik dan setujui izin yang diminta.
+7. Tekan Sinkronkan sekarang untuk uji awal.
+
+CARA KERJA PENYIMPANAN
+- Data disimpan sebagai aksara_sirup_jahe_data.json di area appDataFolder milik aplikasi pada Google Drive.
+- File tersebut berada di area data aplikasi, bukan folder Drive biasa yang tampil di daftar file.
+- Saat menghubungkan dari perangkat lain, gunakan domain aplikasi yang sama dan Client ID yang sama. Setelah otorisasi, aplikasi memuat data dari Drive.
+- Perubahan transaksi/pengaturan akan dikirim otomatis setelah jeda singkat selama sesi Google masih aktif.
+- Unduh backup JSON tetap tersedia sebagai cadangan tambahan.
+
+CATATAN KEAMANAN DAN BATASAN
+- Integrasi ini menggunakan Google Identity Services di browser dan scope drive.appdata.
+- Token akses hanya berada di sesi browser; jika sesi berakhir, pemilik perlu menghubungkan kembali.
+- Jangan bagikan Client ID bersama kata sandi; Client ID bukan rahasia, tetapi hanya gunakan pada domain yang diotorisasi.
+- Aplikasi versi ini belum memiliki login PEMBUKUAN AKSARA SIRUP JAHE tersendiri. Pembatasan akses dilakukan melalui akun Google yang diberi izin pada aplikasi OAuth.
+- Hindari mengedit data dari dua perangkat secara bersamaan. Versi ini belum memiliki penggabungan konflik transaksi multi-perangkat.
+- Google Drive API plugin di ChatGPT tidak dipakai untuk koneksi aplikasi ini. Aplikasi mengakses Drive secara langsung setelah pemilik mengatur OAuth sendiri.

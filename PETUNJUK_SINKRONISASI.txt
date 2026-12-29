@@ -1,0 +1,20 @@
+PEMBUKUAN AKSARA SIRUP JAHE – PERBAIKAN SINKRONISASI GOOGLE DRIVE
+
+Perubahan pada versi ini:
+1. Saat Google Drive dihubungkan, aplikasi mengambil data terbaru dari Drive terlebih dahulu.
+2. Tombol Sinkronkan mengambil data terbaru jika tidak ada perubahan lokal yang belum terkirim.
+3. Jika ada perubahan lokal yang belum terkirim, tombol Sinkronkan mengirim perubahan tersebut ke Drive.
+4. Saat tab/aplikasi kembali aktif, aplikasi memeriksa dan mengambil data Drive jika tidak ada perubahan lokal yang menunggu dikirim.
+5. Setelah transaksi/pengaturan disimpan, perubahan otomatis dikirim ke Drive.
+
+Cara penggunaan bergantian:
+- Setelah selesai menggunakan PEMBUKUAN AKSARA SIRUP JAHE di HP, pastikan status menunjukkan data sudah tersimpan di Google Drive.
+- Tutup atau tinggalkan aplikasi di HP.
+- Buka PEMBUKUAN AKSARA SIRUP JAHE di komputer, masukkan/otorisasi koneksi Google Drive jika diminta, lalu tunggu sampai status menyatakan data terbaru sudah dimuat.
+- Jika aplikasi sudah terbuka, tekan Sinkronkan untuk mengambil data terbaru.
+- Jangan mengedit data di dua perangkat pada waktu yang sama. Versi ini dirancang untuk penggunaan bergantian, bukan pengeditan bersamaan.
+
+Catatan:
+- Gunakan alamat HTTPS dan OAuth Client ID Google yang sama di HP dan komputer.
+- Pastikan kedua perangkat masuk ke akun Google yang sama.
+- Data yang sudah ada di Google Drive akan menjadi sumber data saat koneksi berhasil. Buat backup JSON sebelum uji coba pertama jika ada data lokal penting yang belum pernah tersimpan ke Drive.

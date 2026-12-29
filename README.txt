@@ -1,0 +1,1 @@
+PEMBUKUAN AKSARA SIRUP JAHE\n\nAplikasi pembukuan usaha sirup jahe.\nBuka index.html untuk melihat versi lokal.\n\nCatatan: versi ini masih memakai penyimpanan browser/Google Drive sesuai versi sebelumnya. Integrasi Supabase dan login pemilik belum dipasang. Jangan dipublikasikan untuk data nyata sebelum tahap keamanan selesai.\n

@@ -1,0 +1,30 @@
+PEMBUKUAN AKSARA SIRUP JAHE — Versi awal aplikasi pembukuan usaha kuliner
+
+CARA MEMBUKA
+1. Ekstrak ZIP ini.
+2. Buka file index.html menggunakan Google Chrome, Microsoft Edge, atau browser modern.
+3. Gunakan menu Pembukuan untuk mencatat pemasukan dan pengeluaran.
+4. Gunakan menu Laporan Keuangan untuk memilih periode dan mengunduh laporan.
+5. Pada menu Pengaturan, isi nama usaha dan saldo awal bila ada.
+
+FITUR YANG SUDAH ADA
+- Dashboard ringkasan harian dan bulanan.
+- Input pemasukan dan pengeluaran dengan keterangan bebas.
+- Tanggal, nominal, metode pembayaran, kategori.
+- Edit dan hapus transaksi.
+- Pencarian dan filter riwayat.
+- Laporan mingguan (7 hari), bulanan, tahunan, dan rentang tanggal.
+- Unduh laporan CSV yang dapat dibuka di Microsoft Excel.
+- Cetak laporan / simpan sebagai PDF melalui dialog cetak browser.
+- Backup data JSON.
+- Tampilan responsif untuk HP dan komputer.
+
+BATASAN VERSI AWAL
+- Data tersimpan di localStorage browser/perangkat ini, bukan database online.
+- Data tidak otomatis tersinkron antarperangkat atau antarbrowser.
+- Belum ada login, server, sinkronisasi cloud, atau fitur menu/resep/stok otomatis.
+- File CSV kompatibel dengan Excel, tetapi bukan berkas .xlsx native.
+- Untuk operasional online multi-perangkat, perlu tahap integrasi backend/database dan hosting.
+
+PENTING
+Jangan menghapus data browser atau membersihkan site data sebelum membuat backup JSON.
