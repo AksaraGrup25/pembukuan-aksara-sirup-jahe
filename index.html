@@ -40,11 +40,47 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;colo
 .auth-card h1{font-size:21px;margin:0 0 8px}.auth-card p{font-size:12px;color:#667085;line-height:1.6}.auth-card .field{margin:14px 0}.auth-card input{width:100%}.auth-error{color:#c53b50;font-size:12px;min-height:18px}
 #logoutBtn{border:1px solid #dce3eb;background:#fff;color:#344054;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:700}
 </style>
+
+<style id="sunny-orange-theme">
+:root{
+ --navy:#F39A42;--navy2:#E88B32;--green:#E99437;--bg:#FFF8EF;
+ --ink:#493522;--muted:#8B7762;--line:#F1E4D4;--red:#D96E58;--white:#FFFFFF;
+ --sunny-orange:#F39A42;--sunny-soft:#FFF0D5;--sunny-pale:#FFF8EF;
+}
+body{background:var(--bg);color:var(--ink)}
+.sidebar{background:linear-gradient(160deg,#F5A64E 0%,#EE963B 58%,#E98932 100%);color:#fff;box-shadow:4px 0 22px #9B5A1A12}
+.brand{gap:12px}.brand strong{font-size:14px;line-height:1.35;color:#fff}.brand small{color:#FFF1DE}
+.logo{background:#FFF0D5;color:#B96B22;font-weight:850;box-shadow:0 3px 10px #9B5A1A18}
+.nav-label{color:#FFF0D9}.nav button{color:#FFF7EB;border-radius:11px;transition:background .18s ease,transform .18s ease}
+.nav button.active,.nav button:hover{background:#FFFFFF2B;color:#fff}.nav button.active{box-shadow:inset 3px 0 #FFF4D9}
+.side-note{border-color:#FFFFFF55;background:#FFFFFF12;color:#FFF6E9}
+.main{background:var(--bg)}.eyebrow{color:#A17A52}.topbar h1{color:#493522}.profile{color:#755A3D}.avatar{background:#FFE5B8;color:#A85F1C}
+.card,.panel{border-color:#F1E5D7;border-radius:17px;box-shadow:0 5px 18px #8A5A2510}
+.metric{padding:19px}.metric-icon{background:#FFF0D5;color:#D98227}.metric strong{color:#493522}
+.panel h2{color:#493522}.sub,.metric-head,.metric small{color:#8B7762}
+.btn{background:#E98F36;color:#fff;border-radius:10px;box-shadow:0 2px 5px #A85F1C12;transition:filter .15s ease,transform .15s ease}
+.btn:hover{filter:brightness(.97);transform:translateY(-1px)}.btn.green{background:#F39A42;color:#fff}.btn.light{background:#FFF0D5;color:#80552D}.btn.red{background:#FCEAE5;color:#C65E4B}
+.field label{color:#806B55}.field input,.field select,.control{border-color:#EADCCB;border-radius:10px;background:#FFFEFC;color:#493522}
+.field input:focus,.field select:focus{border-color:#E99A43;box-shadow:0 0 0 3px #F39A4226}
+th{background:#FFF5E8;color:#8B7762}td{border-top-color:#F1E5D7}tr:hover td{background:#FFFBF5}
+.income{color:#419568}.expense{color:#D66D58}.pill{background:#E8F4E9;color:#438B61}.pill.out{background:#FCEAE5;color:#C65E4B}
+.type-switch{background:#FFF2DF}.type-switch button{color:#8B7762}.type-switch button.selected.in{background:#fff;color:#438B61;box-shadow:0 2px 7px #8A5A2512}.type-switch button.selected.out{background:#fff;color:#C65E4B;box-shadow:0 2px 7px #8A5A2512}
+.report-box{background:#FFF8EF;border-color:#F1E5D7}.report-box strong{color:#493522}
+.toast{background:#6E4828}.modal{border:1px solid #F1E5D7}.notice{background:#FFF3D9;border-color:#F6DCA9;color:#805C28}
+.auth-gate{background:radial-gradient(circle at top right,#FFE6BC 0%,#FFF8EF 48%,#FFF3E1 100%)}
+.auth-card{border-color:#F1E2D0;border-radius:21px;box-shadow:0 18px 55px #8A5A2518}
+.auth-card h1{color:#493522}.auth-card p{color:#88745E}.auth-card .logo{display:grid;place-items:center}
+.auth-error{color:#C65E4B}#logoutBtn{border-color:#EADCCB;background:#fff;color:#80552D}#logoutBtn:hover{background:#FFF3E1}
+@media(max-width:950px){.sidebar{background:linear-gradient(100deg,#F5A64E,#EE963B);box-shadow:0 4px 18px #9B5A1A12}.nav{scrollbar-width:thin}.nav button.active{box-shadow:inset 0 -2px #FFF4D9}}
+@media(max-width:560px){.main{padding:17px 12px 34px}.topbar{margin-bottom:19px}.metric{border-radius:14px}.metric strong{font-size:17px}.panel{border-radius:15px}.auth-card{padding:22px}}
+@media print{body{background:#fff}.panel,.card{box-shadow:none}}
+</style>
+
 </head>
 <body>
 <div class="auth-gate" id="authGate">
   <form class="auth-card" id="loginForm">
-    <div class="logo" style="margin-bottom:16px">🍽</div>
+    <div class="logo" style="margin-bottom:16px">A</div>
     <h1>Pembukuan Aksara Sirup Jahe</h1>
     <p>Masuk menggunakan akun pemilik yang sudah dibuat di Supabase. Data pembukuan tersimpan online dan dapat dibuka dari HP maupun komputer.</p>
     <div class="field"><label>Email pemilik</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="Email akun Supabase"></div>
@@ -56,7 +92,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;colo
 </div>
 <div class="app">
 <aside class="sidebar">
-  <div class="brand"><div class="logo">🍽</div><div><strong>PEMBUKUAN AKSARA SIRUP JAHE</strong><small>Pembukuan Usaha Sirup Jahe</small></div></div>
+  <div class="brand"><div class="logo">A</div><div><strong>PEMBUKUAN AKSARA SIRUP JAHE</strong><small>Pembukuan Usaha Sirup Jahe</small></div></div>
   <div>
     <div class="nav-label">MENU UTAMA</div>
     <nav class="nav">
